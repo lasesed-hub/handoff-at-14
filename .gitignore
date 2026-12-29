@@ -1,0 +1,28 @@
+# OS / editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# handoff-at-14 생성물 (이 도구를 다른 프로젝트에서 실행했을 때 git에 남지 않게)
+# 이 저장소 자신의 예시는 examples/HANDOFF.example.md 만 추적한다.
+HANDOFF.md
+HANDOFF.md.bak-*
+.handoff/
+
+# 로컬 스크래치
+*.log
+.env
+.env.*
+tool-results/

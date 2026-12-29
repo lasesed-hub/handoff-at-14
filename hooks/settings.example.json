@@ -1,0 +1,21 @@
+{
+  "statusLine": {
+    "type": "command",
+    "command": "python3 ~/.claude/skills/handoff-at-14/scripts/handoff_guard.py --statusline",
+    "padding": 1,
+    "refreshInterval": 30
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/skills/handoff-at-14/scripts/handoff_guard.py --check",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
