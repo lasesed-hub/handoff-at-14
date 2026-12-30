@@ -407,6 +407,51 @@ class CliTests(BaseCase):
         proc = self.run_cli("--statusline", "--min-drop", "5", stdin_text=json.dumps(payload2), repo=repo)
         self.assertIn("✓", proc.stdout)
 
+    def test_same_session_regenerates_after_quota_window_reset(self) -> None:
+        # 4-A: 5% -> generated; the 5h window resets (100% left -> above threshold);
+        # the same session dips to 14% again and must regenerate right there.
+        repo = self.new_repo()
+        p_low = {"session_id": "reset", "rate_limits": {"five_hour": {"used_percentage": 95}}}
+        proc = self.run_cli("--statusline", stdin_text=json.dumps(p_low), repo=repo)
+        self.assertIn("HANDOFF 5% → HANDOFF.md", proc.stdout)
+
+        p_full = {"session_id": "reset", "rate_limits": {"five_hour": {"used_percentage": 0}}}
+        proc = self.run_cli("--statusline", stdin_text=json.dumps(p_full), repo=repo)
+        self.assertNotIn("→", proc.stdout)
+        self.assertIn("HANDOFF 100%", proc.stdout)
+
+        handoff = repo / "HANDOFF.md"
+        handoff.write_text(handoff.read_text(encoding="utf-8") + "\n<!-- marker -->\n", encoding="utf-8")
+        p_again = {"session_id": "reset", "rate_limits": {"five_hour": {"used_percentage": 86}}}
+        proc = self.run_cli("--statusline", stdin_text=json.dumps(p_again), repo=repo)
+        self.assertIn("HANDOFF 14% → HANDOFF.md", proc.stdout)
+        self.assertNotIn("<!-- marker -->", handoff.read_text(encoding="utf-8"))
+
+        # and the normal suppression resumes after that regeneration
+        proc = self.run_cli("--statusline", stdin_text=json.dumps(p_again), repo=repo)
+        self.assertIn("✓", proc.stdout)
+
+    def test_same_session_regenerates_when_remaining_rises_below_threshold(self) -> None:
+        repo = self.new_repo()
+        p1 = {"session_id": "rise", "rate_limits": {"five_hour": {"used_percentage": 95}}}  # 5%
+        proc = self.run_cli("--statusline", stdin_text=json.dumps(p1), repo=repo)
+        self.assertIn("HANDOFF 5% → HANDOFF.md", proc.stdout)
+        # remaining rose to 12% (window reset) without ever being above threshold
+        p2 = {"session_id": "rise", "rate_limits": {"five_hour": {"used_percentage": 88}}}
+        proc = self.run_cli("--statusline", stdin_text=json.dumps(p2), repo=repo)
+        self.assertIn("HANDOFF 12% → HANDOFF.md", proc.stdout)
+
+    def test_rising_remaining_without_reset_does_not_bypass_min_drop(self) -> None:
+        repo = self.new_repo()
+        p1 = {"session_id": "stay", "rate_limits": {"five_hour": {"used_percentage": 90}}}  # 10%
+        proc = self.run_cli("--statusline", "--min-drop", "5", stdin_text=json.dumps(p1), repo=repo)
+        self.assertIn("HANDOFF 10% → HANDOFF.md", proc.stdout)
+        # remaining goes UP (e.g. a stale/oscillating reading): this is a reset
+        # signal, so it is NOT skipped by the min-drop rule.
+        p2 = {"session_id": "stay", "rate_limits": {"five_hour": {"used_percentage": 89}}}  # 11%
+        proc = self.run_cli("--statusline", "--min-drop", "5", stdin_text=json.dumps(p2), repo=repo)
+        self.assertIn("HANDOFF 11% → HANDOFF.md", proc.stdout)
+
     def test_force_regenerates_in_auto_mode(self) -> None:
         repo = self.new_repo()
         payload = {"session_id": "f1", "rate_limits": {"five_hour": {"used_percentage": 90}}}

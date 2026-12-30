@@ -132,7 +132,7 @@ python3 scripts/handoff_guard.py \
 동작 규칙:
 
 - `statusLine`은 이벤트(새 응답, `/compact` 등)마다 호출되고, 사용량 JSON이 stdin으로 들어온다.
-- 임계치 이하가 되면 `HANDOFF.md`를 백업하고 새로 쓴다. **같은 세션에서 중복 생성하지 않는다**(`.handoff/state.json`에 세션 ID·남은 %·시각 기록, 남은 %가 `--min-drop` 이상 줄면 재생성).
+- 임계치 이하가 되면 `HANDOFF.md`를 백업하고 새로 쓴다. **같은 세션에서 중복 생성하지 않는다**(`.handoff/state.json`에 세션 ID·남은 %·시각 기록, 남은 %가 `--min-drop` 이상 줄면 재생성). 한도 창이 리셋되어 남은 %가 **오히려 늘어나면**(이전 기록보다 커지면) 워터마크를 비우므로, 같은 세션에서도 다시 임계치 이하로 내려오는 순간 바로 재생성한다.
 - statusLine이 무엇을 출력하든 Claude Code는 상태 줄에 그 한 줄만 표시한다. 생성·오류 안내는 stderr로 간다.
 - `refreshInterval`은 선택이다. 빼면 이벤트가 있을 때만 갱신된다.
 
@@ -281,7 +281,7 @@ Two modes, and we are honest about which one can know what:
    - Or bring your own number: `--usage-cmd "…"`, `--remaining N`, `HANDOFF_REMAINING`
 2. **Manual (`/handoff-at-14` skill, or the CLI)** — works everywhere, including ChatGPT and Gemini where no status-line hook exists. Invoke it yourself when you are getting close to the limit.
 
-When the tightest remaining budget is **≤ threshold**, `HANDOFF.md` is generated (existing file backed up to `HANDOFF.md.bak-<timestamp>`). Regeneration is deduplicated per session via `.handoff/state.json`, and re-fires when the budget drops by `--min-drop` percentage points.
+When the tightest remaining budget is **≤ threshold**, `HANDOFF.md` is generated (existing file backed up to `HANDOFF.md.bak-<timestamp>`). Regeneration is deduplicated per session via `.handoff/state.json`, and re-fires when the budget drops by `--min-drop` percentage points. If the remaining budget **rises** (the rolling quota window reset), the watermark is cleared, so the next dip to/below the threshold in the same session generates again immediately.
 
 ### Honest limitations
 

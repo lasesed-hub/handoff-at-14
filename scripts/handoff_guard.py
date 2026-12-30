@@ -878,11 +878,25 @@ def evaluate_and_run(
         elif effective.remaining > threshold:
             res.action = "above_threshold"
             res.reason = f"남은 한도 {fmt_pct(effective.remaining)}% > 임계치 {fmt_pct(threshold)}%"
+            # Remaining % going UP above the threshold means the quota window
+            # reset. Drop the old watermark so the next dip to/below the
+            # threshold generates again (instead of staying suppressed until it
+            # falls `min_drop` below the pre-reset value).
+            if (
+                last_rem is not None
+                and effective.remaining > last_rem
+                and (session_id is None or last_sid == session_id)
+            ):
+                state["last_remaining"] = None
+                state["last_reset_seen_at"] = ts
+                save_state(state_path, state)
         else:
+            limit_reset = last_rem is not None and effective.remaining > last_rem
             if (
                 session_id
                 and last_sid == session_id
                 and last_rem is not None
+                and not limit_reset
                 and (last_rem - effective.remaining) < min_drop
             ):
                 res.action, res.reason = "skipped", "이미 이 세션에서 생성됨"
