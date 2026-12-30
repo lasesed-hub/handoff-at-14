@@ -7,6 +7,19 @@
 [![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#-기술-스택)
 [![Claude Code Skill](https://img.shields.io/badge/Claude%20Code-skill-orange.svg)](#a-수동-호출--claude-code-스킬)
+[![Tests: 45 passing](https://img.shields.io/badge/tests-45%20passing-success.svg)](#-테스트)
+
+**핵심 3줄 · Key features**
+- 남은 AI 작업 한도가 임계치(기본 14%) 이하로 떨어지면 `HANDOFF.md`를 자동 생성 (Claude Code statusLine/hook 연동)
+- 목표·완료 작업·`git status`/`diff --stat`·최근 커밋·다음 할 일·첫 명령어를 한 문서로 정리 (민감값 자동 마스킹)
+- 의존성 0 · 단일 파일 `scripts/handoff_guard.py` · Python 3.8+, 훅이 없는 환경은 `/handoff-at-14` 수동 호출
+
+**복붙 퀵스타트 · Quick start (10초)**
+```bash
+git clone https://github.com/lasesed-hub/handoff-at-14.git && cd handoff-at-14
+python3 scripts/handoff_guard.py --demo     # 임시 git 저장소로 12.5% 시나리오 체험
+python3 -m unittest discover -s tests       # 45 tests
+```
 
 한국어 · [English](#english)
 
@@ -380,3 +393,24 @@ handoff-at-14/
 ├── LICENSE                       # MIT
 └── .gitignore
 ```
+
+
+---
+
+## 🧰 More tools from @lasesed-hub
+
+무의존성(MIT) AI 생산성 툴 시리즈입니다. 하나가 도움이 됐다면 다른 툴도 둘러보고 ⭐를 눌러 주세요 — 해외 사용자를 위해 모든 README는 영문 + 한국어입니다.
+
+| Repo | What it does |
+|---|---|
+| [benefit-radar-kr](https://github.com/lasesed-hub/benefit-radar-kr) | Korean birthday perks, welfare programs & free contest deadlines in one PWA — [live demo](https://lasesed-hub.github.io/benefit-radar-kr/) |
+| [multi-ai-hub](https://github.com/lasesed-hub/multi-ai-hub) | Quota, task log & prompt handoff hub for ChatGPT / Claude / Gemini / Ollama (CLI + local dashboard) |
+| [handoff-at-14](https://github.com/lasesed-hub/handoff-at-14) **(this repo)** | Writes a ready-to-paste `HANDOFF.md` when your AI budget hits 14% (Claude Code skill + CLI) |
+| [ai-quota-queue](https://github.com/lasesed-hub/ai-quota-queue) | Auto-pause → sequential queue scheduler that stops parallel AI calls from burning quota |
+| [thermal-governor-ai](https://github.com/lasesed-hub/thermal-governor-ai) | CPU/GPU thermal guardian: warn → throttle → pause → auto-resume (dry-run by default) |
+| [ps-agent-runner](https://github.com/lasesed-hub/ps-agent-runner) | Guarded PowerShell batch runner for isolated environments (dry-run by default) |
+| [human-ai-desk](https://github.com/lasesed-hub/human-ai-desk) | Emergency input-lock killswitch + human desk ↔ AI workspace separation launcher & HUD |
+| [hallu-guard-testbed](https://github.com/lasesed-hub/hallu-guard-testbed) | Hallucination taxonomy, zero-trust claim verifier, replay detection, rollback & freeze |
+| [path-anchor-a](https://github.com/lasesed-hub/path-anchor-a) | Freezes project paths into `WORKSPACE_MAP.md` once so AI sessions stop hunting folders |
+
+If one of these saves you time, a ⭐ on the repo helps others find it.
